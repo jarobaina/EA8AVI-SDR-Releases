@@ -1,4 +1,4 @@
-name: Publicar y verificar EA8AVI-SDR 0.1.35
+name: Publicar y verificar EA8AVI-SDR 0.1.36
 on:
   push:
     branches: [main]
@@ -19,13 +19,13 @@ jobs:
         run: |
           cat dist/portable.part-* > dist/EA8AVI-SDR-win-x64.zip
           unzip -jo dist/EA8AVI-SDR-win-x64.zip EA8AVI-SDR.exe -d dist
-          gh release create v0.1.35 dist/EA8AVI-SDR.exe dist/EA8AVI-SDR-win-x64.zip --latest --target "$GITHUB_SHA" --title "EA8AVI-SDR 0.1.35" --notes "IC-705: ajusta el filtro real de recepción arrastrando el borde de la banda en RF. Selección de FIL1, FIL2 o FIL3 en FM y DV."
+          gh release create v0.1.36 dist/EA8AVI-SDR.exe dist/EA8AVI-SDR-win-x64.zip --latest --target "$GITHUB_SHA" --title "EA8AVI-SDR 0.1.36" --notes "IC-705: ajusta en directo el filtro de recepción arrastrando los bordes de la barra también en la cascada, sola o en vista dividida."
   verify-update:
     needs: publish
     runs-on: windows-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - name: Verificar instalación y reinicio desde 0.1.34
+      - name: Verificar instalación y reinicio desde 0.1.35
         shell: pwsh
         run: ./.github/verify-update.ps1
