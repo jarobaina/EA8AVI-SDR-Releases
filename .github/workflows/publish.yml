@@ -1,4 +1,4 @@
-name: Publicar y verificar EA8AVI-SDR 0.1.32
+name: Publicar y verificar EA8AVI-SDR 0.1.33
 on:
   push:
     branches: [main]
@@ -19,13 +19,13 @@ jobs:
         run: |
           cat dist/portable.part-* > dist/EA8AVI-SDR-win-x64.zip
           unzip -jo dist/EA8AVI-SDR-win-x64.zip EA8AVI-SDR.exe -d dist
-          gh release create v0.1.32 dist/EA8AVI-SDR.exe dist/EA8AVI-SDR-win-x64.zip --latest --target "$GITHUB_SHA" --title "EA8AVI-SDR 0.1.32" --notes "Panel digital integrado en IC-705: RX/TX de FT8, FT4, SSTV Martin M1, BPSK31 y RTTY con PTT por CI-V, chat Morse por audio USB y recepción APRS con enlaces."
+          gh release create v0.1.33 dist/EA8AVI-SDR.exe dist/EA8AVI-SDR-win-x64.zip --latest --target "$GITHUB_SHA" --title "EA8AVI-SDR 0.1.33" --notes "El IC-705 mantiene la escucha USB al abrir y cerrar el panel digital. La recepción digital comparte el audio y el panel se muestra bajo la vista RF y cascada."
   verify-update:
     needs: publish
     runs-on: windows-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - name: Verificar instalación y reinicio desde 0.1.31
+      - name: Verificar instalación y reinicio desde 0.1.32
         shell: pwsh
         run: ./.github/verify-update.ps1
