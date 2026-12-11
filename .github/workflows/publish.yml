@@ -1,4 +1,4 @@
-name: Publicar y verificar EA8AVI-SDR 0.1.23
+name: Publicar y verificar EA8AVI-SDR 0.1.24
 on:
   push:
     branches: [main]
@@ -18,13 +18,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           unzip -jo dist/EA8AVI-SDR-win-x64.zip EA8AVI-SDR.exe -d dist
-          gh release create v0.1.23 dist/EA8AVI-SDR.exe dist/EA8AVI-SDR-win-x64.zip --latest --target "$GITHUB_SHA" --title "EA8AVI-SDR 0.1.23" --notes "Dial giratorio IC-705 en el frontal táctil, con sintonía por pasos y lectura de confirmación CI-V."
+          gh release create v0.1.24 dist/EA8AVI-SDR.exe dist/EA8AVI-SDR-win-x64.zip --latest --target "$GITHUB_SHA" --title "EA8AVI-SDR 0.1.24" --notes "Memorias con nombre para los transverters del IC-705, con selección directa, oscilador y tipo de conversión guardados."
   verify-update:
     needs: publish
     runs-on: windows-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - name: Verificar instalación y reinicio desde 0.1.22
+      - name: Verificar instalación y reinicio desde 0.1.23
         shell: pwsh
         run: ./.github/verify-update.ps1
