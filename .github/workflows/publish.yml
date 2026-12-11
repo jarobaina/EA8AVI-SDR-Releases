@@ -1,4 +1,4 @@
-name: Publicar EA8AVI-SDR 0.1.7
+name: Publicar EA8AVI-SDR 0.1.8
 on:
   push:
     branches: [main]
@@ -16,4 +16,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           unzip -jo dist/EA8AVI-SDR-win-x64.zip EA8AVI-SDR.exe -d dist
-          gh release create v0.1.7 dist/EA8AVI-SDR.exe dist/EA8AVI-SDR-win-x64.zip --latest --target "$GITHUB_SHA" --title "EA8AVI-SDR 0.1.7" --notes "Versión portable para Windows x64 con actualizaciones desde este repositorio público."
+          gh release create v0.1.8 dist/EA8AVI-SDR.exe dist/EA8AVI-SDR-win-x64.zip --latest --target "$GITHUB_SHA" --title "EA8AVI-SDR 0.1.8" --notes "Selección automática de la demodulación en recepción según el VFO y el plan de bandas IARU Región 1."
