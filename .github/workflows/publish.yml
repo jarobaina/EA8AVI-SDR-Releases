@@ -1,19 +1,30 @@
-name: Publicar EA8AVI-SDR 0.1.9
+name: Publicar y verificar EA8AVI-SDR 0.1.12
 on:
   push:
     branches: [main]
     paths: [.github/workflows/publish.yml, dist/EA8AVI-SDR-win-x64.zip]
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 jobs:
   publish:
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Publicar los dos archivos
+      - name: Publicar la versión portable
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           unzip -jo dist/EA8AVI-SDR-win-x64.zip EA8AVI-SDR.exe -d dist
-          gh release create v0.1.9 dist/EA8AVI-SDR.exe dist/EA8AVI-SDR-win-x64.zip --latest --target "$GITHUB_SHA" --title "EA8AVI-SDR 0.1.9" --notes "Conversor HF externo con FI = RF + OL y aviso de frecuencia fuera del rango del sintonizador FC0012."
+          gh release create v0.1.12 dist/EA8AVI-SDR.exe dist/EA8AVI-SDR-win-x64.zip --latest --target "$GITHUB_SHA" --title "EA8AVI-SDR 0.1.12" --notes "Ancho de escucha ajustable, sintonía con Ctrl + rueda, memorias de frecuencia y modo, y versión visible en la cabecera."
+  verify-update:
+    needs: publish
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verificar instalación y reinicio desde 0.1.9
+        shell: pwsh
+        run: ./.github/verify-update.ps1
