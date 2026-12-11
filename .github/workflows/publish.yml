@@ -1,0 +1,19 @@
+name: Publicar EA8AVI-SDR 0.1.7
+on:
+  push:
+    branches: [main]
+    paths: [dist/EA8AVI-SDR-win-x64.zip]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publicar los dos archivos
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          unzip -jo dist/EA8AVI-SDR-win-x64.zip '*/EA8AVI-SDR.exe' -d dist
+          gh release create v0.1.7 dist/EA8AVI-SDR.exe dist/EA8AVI-SDR-win-x64.zip --latest --target "$GITHUB_SHA" --title "EA8AVI-SDR 0.1.7" --notes "Versión portable para Windows x64 con actualizaciones desde este repositorio público."
