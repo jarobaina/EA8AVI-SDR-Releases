@@ -1,4 +1,4 @@
-name: Publicar y verificar EA8AVI-SDR 0.1.14
+name: Publicar y verificar EA8AVI-SDR 0.1.16
 on:
   push:
     branches: [main]
@@ -18,13 +18,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           unzip -jo dist/EA8AVI-SDR-win-x64.zip EA8AVI-SDR.exe -d dist
-          gh release create v0.1.14 dist/EA8AVI-SDR.exe dist/EA8AVI-SDR-win-x64.zip --latest --target "$GITHUB_SHA" --title "EA8AVI-SDR 0.1.14" --notes "Paso de sintonía visible en el espectro RF y la cascada."
+          gh release create v0.1.16 dist/EA8AVI-SDR.exe dist/EA8AVI-SDR-win-x64.zip --latest --target "$GITHUB_SHA" --title "EA8AVI-SDR 0.1.16" --notes "Escucha del IC-705 por USB, sintonía CI-V desde la aplicación y visualización simultánea de RF y FI con transverter."
   verify-update:
     needs: publish
     runs-on: windows-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - name: Verificar instalación y reinicio desde 0.1.13
+      - name: Verificar instalación y reinicio desde 0.1.14
         shell: pwsh
         run: ./.github/verify-update.ps1
