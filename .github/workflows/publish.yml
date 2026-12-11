@@ -1,4 +1,4 @@
-name: Publicar y verificar EA8AVI-SDR 0.1.16
+name: Publicar y verificar EA8AVI-SDR 0.1.18
 on:
   push:
     branches: [main]
@@ -18,13 +18,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           unzip -jo dist/EA8AVI-SDR-win-x64.zip EA8AVI-SDR.exe -d dist
-          gh release create v0.1.16 dist/EA8AVI-SDR.exe dist/EA8AVI-SDR-win-x64.zip --latest --target "$GITHUB_SHA" --title "EA8AVI-SDR 0.1.16" --notes "Escucha del IC-705 por USB, sintonía CI-V desde la aplicación y visualización simultánea de RF y FI con transverter."
+          gh release create v0.1.18 dist/EA8AVI-SDR.exe dist/EA8AVI-SDR-win-x64.zip --latest --target "$GITHUB_SHA" --title "EA8AVI-SDR 0.1.18" --notes "Recepción APRS AFSK 1200 por SDR o audio USB del IC-705, panel de tramas y enlace a aprs.fi. Escucha USB automática del IC-705 con dispositivos guardados."
   verify-update:
     needs: publish
     runs-on: windows-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - name: Verificar instalación y reinicio desde 0.1.14
+      - name: Verificar instalación y reinicio desde 0.1.16
         shell: pwsh
         run: ./.github/verify-update.ps1
