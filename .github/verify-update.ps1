@@ -5,12 +5,15 @@ $binary = Join-Path $directory 'EA8AVI-SDR.exe'
 $settings = Join-Path $directory 'EA8AVI-SDR.ini'
 $expectedSettings = @('0', '127.0.0.1', '15321', '0', '100100000', '100200000', '72|1')
 [IO.File]::WriteAllLines($settings, $expectedSettings)
-$expected = '0.1.12.0'
-$previous = '0.1.9'
+$expected = '0.1.13.0'
+$previous = '0.1.12'
 $repo = 'jarobaina/EA8AVI-SDR-Releases'
 $view = Join-Path $directory 'EA8AVI-SDR.view'
 $viewData = @('0', '0', '0', '-110', '-20', '12', 'False', 'False', 'True')
 [IO.File]::WriteAllLines($view, $viewData)
+$memories = Join-Path $directory 'EA8AVI-SDR.memories'
+[IO.File]::WriteAllLines($memories, @('7100000|LSB', '145500000|NFM'))
+$memoryHash = (Get-FileHash -LiteralPath $memories).Hash
 $zip = Join-Path $directory 'previous.zip'
 curl.exe -fsSL "https://github.com/$repo/releases/download/v$previous/EA8AVI-SDR-win-x64.zip" -o $zip
 if ($LASTEXITCODE -ne 0) { throw 'Could not download the public starting ZIP.' }
@@ -18,7 +21,7 @@ Expand-Archive -LiteralPath $zip -DestinationPath $directory -Force
 if ([reflection.assemblyname]::GetAssemblyName($binary).Version.ToString() -ne "$previous.0") { throw 'Wrong starting executable.' }
 $originalHash = (Get-FileHash -LiteralPath $binary -Algorithm SHA256).Hash
 $release = Invoke-RestMethod -Uri "https://api.github.com/repos/$repo/releases/latest" -UserAgent EA8AVI-SDR-test
-if ($release.tag_name -ne 'v0.1.12') { throw 'Wrong latest public release.' }
+if ($release.tag_name -ne 'v0.1.13') { throw 'Wrong latest public release.' }
 $digest = ($release.assets | Where-Object name -eq 'EA8AVI-SDR.exe').digest
 if ($digest -notmatch '^sha256:[a-fA-F0-9]{64}$') { throw 'Published asset has no digest.' }
 $env:EA8AVI_GITHUB_TOKEN = $null
@@ -99,7 +102,7 @@ try {
     $restartDeadline = [datetime]::UtcNow.AddSeconds(25)
     do {
         $restart = Get-Process -Name 'EA8AVI-SDR' -ErrorAction SilentlyContinue |
-            Where-Object { $_.Id -ne $app.Id -and $_.Path -eq $binary -and $_.MainWindowTitle -eq 'EA8AVI-SDR 0.1.12' } |
+            Where-Object { $_.Id -ne $app.Id -and $_.Path -eq $binary -and $_.MainWindowTitle -eq 'EA8AVI-SDR 0.1.13' } |
             Select-Object -First 1
         if (!$restart) { Start-Sleep -Milliseconds 180 }
     } until ($restart -or [datetime]::UtcNow -ge $restartDeadline)
@@ -118,6 +121,8 @@ try {
         throw 'The installation did not preserve the portable settings.'
     }
     if ($viewData -join ',' -cne ((Get-Content -LiteralPath $view) -join ',')) { throw 'The display settings were not preserved.' }
+    if ((Get-FileHash -LiteralPath $memories).Hash -ne $memoryHash) { throw 'Saved frequency memories changed.' }
+    Write-Host 'Saved frequency memories remained intact.'
     if (![UpdatePrompt]::ShowsVfo($restart.MainWindowHandle, '100.100000 MHz')) {
         throw 'The restarted executable did not load the saved receiver VFO.'
     }
