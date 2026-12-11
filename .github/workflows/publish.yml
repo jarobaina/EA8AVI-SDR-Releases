@@ -1,4 +1,4 @@
-name: Publicar y verificar EA8AVI-SDR 0.1.38
+name: Publicar y verificar EA8AVI-SDR 0.1.39
 on:
   push:
     branches: [main]
@@ -19,13 +19,13 @@ jobs:
         run: |
           cat dist/portable.part-* > dist/EA8AVI-SDR-win-x64.zip
           unzip -jo dist/EA8AVI-SDR-win-x64.zip EA8AVI-SDR.exe -d dist
-          gh release create v0.1.38 dist/EA8AVI-SDR.exe dist/EA8AVI-SDR-win-x64.zip --latest --target "$GITHUB_SHA" --title "EA8AVI-SDR 0.1.38" --notes "IC-705: clic derecho sobre la barra RF o cascada para seleccionar FIL1, FIL2 o FIL3. EA8AVI-SDR muestra las novedades al reiniciar después de instalar una actualización."
+          gh release create v0.1.39 dist/EA8AVI-SDR.exe dist/EA8AVI-SDR-win-x64.zip --latest --target "$GITHUB_SHA" --title "EA8AVI-SDR 0.1.39" --notes "IC-705: selecciona USB, LSB, CW, AM o FM con clic derecho en el espectro y la cascada. Botones para saltar entre bandas y usar las compatibles con el transverter activo."
   verify-update:
     needs: publish
     runs-on: windows-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - name: Verificar instalación y reinicio desde 0.1.37
+      - name: Verificar instalación y reinicio desde 0.1.38
         shell: pwsh
         run: ./.github/verify-update.ps1
