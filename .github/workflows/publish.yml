@@ -1,4 +1,4 @@
-name: Publicar EA8AVI-SDR 0.1.8
+name: Publicar EA8AVI-SDR 0.1.9
 on:
   push:
     branches: [main]
@@ -16,4 +16,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           unzip -jo dist/EA8AVI-SDR-win-x64.zip EA8AVI-SDR.exe -d dist
-          gh release create v0.1.8 dist/EA8AVI-SDR.exe dist/EA8AVI-SDR-win-x64.zip --latest --target "$GITHUB_SHA" --title "EA8AVI-SDR 0.1.8" --notes "Selección automática de la demodulación en recepción según el VFO y el plan de bandas IARU Región 1."
+          gh release create v0.1.9 dist/EA8AVI-SDR.exe dist/EA8AVI-SDR-win-x64.zip --latest --target "$GITHUB_SHA" --title "EA8AVI-SDR 0.1.9" --notes "Conversor HF externo con FI = RF + OL y aviso de frecuencia fuera del rango del sintonizador FC0012."
