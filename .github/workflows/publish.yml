@@ -1,4 +1,4 @@
-name: Publicar y verificar EA8AVI-SDR 0.1.29
+name: Publicar y verificar EA8AVI-SDR 0.1.30
 on:
   push:
     branches: [main]
@@ -19,13 +19,13 @@ jobs:
         run: |
           cat dist/portable.part-* > dist/EA8AVI-SDR-win-x64.zip
           unzip -jo dist/EA8AVI-SDR-win-x64.zip EA8AVI-SDR.exe -d dist
-          gh release create v0.1.29 dist/EA8AVI-SDR.exe dist/EA8AVI-SDR-win-x64.zip --latest --target "$GITHUB_SHA" --title "EA8AVI-SDR 0.1.29" --notes "SoapySDR integrado con detección de Airspy, HackRF y SDRplay, diagnóstico de APRS con captura WAV y etiqueta de frecuencia de transverter RF."
+          gh release create v0.1.30 dist/EA8AVI-SDR.exe dist/EA8AVI-SDR-win-x64.zip --latest --target "$GITHUB_SHA" --title "EA8AVI-SDR 0.1.30" --notes "Frontal táctil visual del IC-705 con VFO activo y alternativo, medidor segmentado RX/TX y dial visible. Incluye SoapySDR portable y diagnóstico APRS."
   verify-update:
     needs: publish
     runs-on: windows-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - name: Verificar instalación y reinicio desde 0.1.28
+      - name: Verificar instalación y reinicio desde 0.1.29
         shell: pwsh
         run: ./.github/verify-update.ps1
