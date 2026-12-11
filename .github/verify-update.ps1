@@ -5,8 +5,8 @@ $binary = Join-Path $directory 'EA8AVI-SDR.exe'
 $settings = Join-Path $directory 'EA8AVI-SDR.ini'
 $expectedSettings = @('0', '127.0.0.1', '15321', '0', '100100000', '100200000', '72|1')
 [IO.File]::WriteAllLines($settings, $expectedSettings)
-$expected = '0.1.39.0'
-$previous = '0.1.38'
+$expected = '0.1.40.0'
+$previous = '0.1.39'
 $repo = 'jarobaina/EA8AVI-SDR-Releases'
 $view = Join-Path $directory 'EA8AVI-SDR.view'
 $viewData = @('0', '0', '0', '-110', '-20', '12', 'False', 'False', 'True', '2', '4', 'LSB', '2400')
@@ -20,6 +20,9 @@ $audioHash = (Get-FileHash -LiteralPath $audio).Hash
 $transverters = Join-Path $directory 'EA8AVI-SDR.transverters'
 [IO.File]::WriteAllLines($transverters, @("1,2 GHz`t1`t1152", "2,3 GHz`t1`t2160"))
 $transverterHash = (Get-FileHash -LiteralPath $transverters).Hash
+$bandMemories = Join-Path $directory 'EA8AVI-SDR.icom-bands'
+[IO.File]::WriteAllLines($bandMemories, @("40 m`t7127000`t0`t0`t3`t2100", "20 m`t14074000`t1`t1`t2`t3000"))
+$bandMemoryHash = (Get-FileHash -LiteralPath $bandMemories).Hash
 $zip = Join-Path $directory 'previous.zip'
 curl.exe -fsSL "https://github.com/$repo/releases/download/v$previous/EA8AVI-SDR-win-x64.zip" -o $zip
 if ($LASTEXITCODE -ne 0) { throw 'Could not download the public starting ZIP.' }
@@ -27,7 +30,7 @@ Expand-Archive -LiteralPath $zip -DestinationPath $directory -Force
 if ([reflection.assemblyname]::GetAssemblyName($binary).Version.ToString() -ne "$previous.0") { throw 'Wrong starting executable.' }
 $originalHash = (Get-FileHash -LiteralPath $binary -Algorithm SHA256).Hash
 $release = Invoke-RestMethod -Uri "https://api.github.com/repos/$repo/releases/latest" -UserAgent EA8AVI-SDR-test
-if ($release.tag_name -ne 'v0.1.39') { throw 'Wrong latest public release.' }
+if ($release.tag_name -ne 'v0.1.40') { throw 'Wrong latest public release.' }
 $digest = ($release.assets | Where-Object name -eq 'EA8AVI-SDR.exe').digest
 if ($digest -notmatch '^sha256:[a-fA-F0-9]{64}$') { throw 'Published asset has no digest.' }
 $env:EA8AVI_GITHUB_TOKEN = $null
@@ -87,7 +90,7 @@ public static class UpdatePrompt
             if (owner != process || !IsWindowVisible(window)) return true;
             var caption = new StringBuilder(160);
             GetWindowText(window, caption, caption.Capacity);
-            found = caption.ToString() == "Novedades de EA8AVI-SDR 0.1.39";
+            found = caption.ToString() == "Novedades de EA8AVI-SDR 0.1.40";
             return !found;
         }, IntPtr.Zero);
         return found;
@@ -127,7 +130,7 @@ try {
     $restartDeadline = [datetime]::UtcNow.AddSeconds(25)
     do {
         $restart = Get-Process -Name 'EA8AVI-SDR' -ErrorAction SilentlyContinue |
-            Where-Object { $_.Id -ne $app.Id -and $_.Path -eq $binary -and $_.MainWindowTitle -eq 'EA8AVI-SDR 0.1.39' } |
+            Where-Object { $_.Id -ne $app.Id -and $_.Path -eq $binary -and $_.MainWindowTitle -eq 'EA8AVI-SDR 0.1.40' } |
             Select-Object -First 1
         if (!$restart) { Start-Sleep -Milliseconds 180 }
     } until ($restart -or [datetime]::UtcNow -ge $restartDeadline)
@@ -152,6 +155,8 @@ try {
     Write-Host 'Saved IC-705 audio settings remained intact.'
     if ((Get-FileHash -LiteralPath $transverters).Hash -ne $transverterHash) { throw 'Saved transverter memories changed.' }
     Write-Host 'Saved transverter memories remained intact.'
+    if ((Get-FileHash -LiteralPath $bandMemories).Hash -ne $bandMemoryHash) { throw 'Saved IC-705 band memories changed.' }
+    Write-Host 'Saved IC-705 band memories remained intact.'
     if (![UpdatePrompt]::ShowsVfo($restart.MainWindowHandle, '100.100000 MHz')) {
         throw 'The restarted executable did not load the saved receiver VFO.'
     }
