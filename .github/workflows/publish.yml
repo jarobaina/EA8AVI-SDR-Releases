@@ -1,4 +1,4 @@
-name: Publicar y verificar EA8AVI-SDR 0.1.20
+name: Publicar y verificar EA8AVI-SDR 0.1.22
 on:
   push:
     branches: [main]
@@ -18,13 +18,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           unzip -jo dist/EA8AVI-SDR-win-x64.zip EA8AVI-SDR.exe -d dist
-          gh release create v0.1.20 dist/EA8AVI-SDR.exe dist/EA8AVI-SDR-win-x64.zip --latest --target "$GITHUB_SHA" --title "EA8AVI-SDR 0.1.20" --notes "Frontal táctil del IC-705 con mandos de sintonía, VFO, modo, filtros, niveles y funciones RX por CI-V."
+          gh release create v0.1.22 dist/EA8AVI-SDR.exe dist/EA8AVI-SDR-win-x64.zip --latest --target "$GITHUB_SHA" --title "EA8AVI-SDR 0.1.22" --notes "Frontal táctil del IC-705 en una vista dedicada, calibración del transverter con la RF de salida y mejor sincronización de APRS AFSK 1200."
   verify-update:
     needs: publish
     runs-on: windows-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - name: Verificar instalación y reinicio desde 0.1.19
+      - name: Verificar instalación y reinicio desde 0.1.20
         shell: pwsh
         run: ./.github/verify-update.ps1
