@@ -1,4 +1,4 @@
-name: Publicar y verificar EA8AVI-SDR 0.1.44
+name: Publicar y verificar EA8AVI-SDR 0.1.45
 on:
   push:
     branches: [main]
@@ -19,13 +19,13 @@ jobs:
         run: |
           cat dist/portable.part-* > dist/EA8AVI-SDR-win-x64.zip
           unzip -jo dist/EA8AVI-SDR-win-x64.zip EA8AVI-SDR.exe -d dist
-          gh release create v0.1.44 dist/EA8AVI-SDR.exe dist/EA8AVI-SDR-win-x64.zip --latest --target "$GITHUB_SHA" --title "EA8AVI-SDR 0.1.44" --notes "IC-705: arrastra fuera de la barra para desplazar horizontalmente RF y cascada conservando la frecuencia de escucha."
+          gh release create v0.1.45 dist/EA8AVI-SDR.exe dist/EA8AVI-SDR-win-x64.zip --latest --target "$GITHUB_SHA" --title "EA8AVI-SDR 0.1.45" --notes "IC-705: el botón Centrar en escucha centra RF y cascada en la frecuencia recibida conservando el ancho visible."
   verify-update:
     needs: publish
     runs-on: windows-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - name: Verificar instalación y reinicio desde 0.1.43
+      - name: Verificar instalación y reinicio desde 0.1.44
         shell: pwsh
         run: ./.github/verify-update.ps1
