@@ -1,4 +1,4 @@
-name: Publicar y verificar EA8AVI-SDR 0.1.25
+name: Publicar y verificar EA8AVI-SDR 0.1.26
 on:
   push:
     branches: [main]
@@ -18,13 +18,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           unzip -jo dist/EA8AVI-SDR-win-x64.zip EA8AVI-SDR.exe -d dist
-          gh release create v0.1.25 dist/EA8AVI-SDR.exe dist/EA8AVI-SDR-win-x64.zip --latest --target "$GITHUB_SHA" --title "EA8AVI-SDR 0.1.25" --notes "Corrección PPM y AGC digital para RTL-SDR USB, reducción del pico DC y lectura de saturación ADC."
+          gh release create v0.1.26 dist/EA8AVI-SDR.exe dist/EA8AVI-SDR-win-x64.zip --latest --target "$GITHUB_SHA" --title "EA8AVI-SDR 0.1.26" --notes "Recepción experimental Airspy R2/Mini, SDRplay RSP y HackRF mediante SoapySDR x64. Las memorias de transverter recuperan también la frecuencia guardada del IC-705."
   verify-update:
     needs: publish
     runs-on: windows-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - name: Verificar instalación y reinicio desde 0.1.24
+      - name: Verificar instalación y reinicio desde 0.1.25
         shell: pwsh
         run: ./.github/verify-update.ps1
