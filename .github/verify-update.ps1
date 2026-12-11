@@ -5,8 +5,8 @@ $binary = Join-Path $directory 'EA8AVI-SDR.exe'
 $settings = Join-Path $directory 'EA8AVI-SDR.ini'
 $expectedSettings = @('0', '127.0.0.1', '15321', '0', '100100000', '100200000', '72|1')
 [IO.File]::WriteAllLines($settings, $expectedSettings)
-$expected = '0.1.37.0'
-$previous = '0.1.36'
+$expected = '0.1.38.0'
+$previous = '0.1.37'
 $repo = 'jarobaina/EA8AVI-SDR-Releases'
 $view = Join-Path $directory 'EA8AVI-SDR.view'
 $viewData = @('0', '0', '0', '-110', '-20', '12', 'False', 'False', 'True', '2', '4', 'LSB', '2400')
@@ -27,7 +27,7 @@ Expand-Archive -LiteralPath $zip -DestinationPath $directory -Force
 if ([reflection.assemblyname]::GetAssemblyName($binary).Version.ToString() -ne "$previous.0") { throw 'Wrong starting executable.' }
 $originalHash = (Get-FileHash -LiteralPath $binary -Algorithm SHA256).Hash
 $release = Invoke-RestMethod -Uri "https://api.github.com/repos/$repo/releases/latest" -UserAgent EA8AVI-SDR-test
-if ($release.tag_name -ne 'v0.1.37') { throw 'Wrong latest public release.' }
+if ($release.tag_name -ne 'v0.1.38') { throw 'Wrong latest public release.' }
 $digest = ($release.assets | Where-Object name -eq 'EA8AVI-SDR.exe').digest
 if ($digest -notmatch '^sha256:[a-fA-F0-9]{64}$') { throw 'Published asset has no digest.' }
 $env:EA8AVI_GITHUB_TOKEN = $null
@@ -75,6 +75,24 @@ public static class UpdatePrompt
         return confirmed;
     }
 
+    [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr window);
+
+    public static bool HasNotes(uint process)
+    {
+        bool found = false;
+        EnumWindows(delegate(IntPtr window, IntPtr data)
+        {
+            uint owner;
+            GetWindowThreadProcessId(window, out owner);
+            if (owner != process || !IsWindowVisible(window)) return true;
+            var caption = new StringBuilder(160);
+            GetWindowText(window, caption, caption.Capacity);
+            found = caption.ToString() == "Novedades de EA8AVI-SDR 0.1.38";
+            return !found;
+        }, IntPtr.Zero);
+        return found;
+    }
+
     public static bool ShowsVfo(IntPtr window, string frequency)
     {
         bool matches = false;
@@ -92,6 +110,7 @@ public static class UpdatePrompt
 
 $app = Start-Process -FilePath $binary -WorkingDirectory $directory -PassThru
 $restart = $null
+$second = $null
 try {
     $promptDeadline = [datetime]::UtcNow.AddSeconds(35)
     $confirmed = $false
@@ -108,7 +127,7 @@ try {
     $restartDeadline = [datetime]::UtcNow.AddSeconds(25)
     do {
         $restart = Get-Process -Name 'EA8AVI-SDR' -ErrorAction SilentlyContinue |
-            Where-Object { $_.Id -ne $app.Id -and $_.Path -eq $binary -and $_.MainWindowTitle -eq 'EA8AVI-SDR 0.1.37' } |
+            Where-Object { $_.Id -ne $app.Id -and $_.Path -eq $binary -and $_.MainWindowTitle -eq 'EA8AVI-SDR 0.1.38' } |
             Select-Object -First 1
         if (!$restart) { Start-Sleep -Milliseconds 180 }
     } until ($restart -or [datetime]::UtcNow -ge $restartDeadline)
@@ -136,10 +155,28 @@ try {
     if (![UpdatePrompt]::ShowsVfo($restart.MainWindowHandle, '100.100000 MHz')) {
         throw 'The restarted executable did not load the saved receiver VFO.'
     }
+    $notesDeadline = [datetime]::UtcNow.AddSeconds(12)
+    do {
+        $hasNotes = [UpdatePrompt]::HasNotes($restart.Id)
+        if (!$hasNotes) { Start-Sleep -Milliseconds 150 }
+    } until ($hasNotes -or [datetime]::UtcNow -ge $notesDeadline)
+    if (!$hasNotes) { throw 'The updated executable did not show the release notes window.' }
+    $notesStamp = Join-Path $directory 'EA8AVI-SDR.novedades'
+    if ((Get-Content -LiteralPath $notesStamp) -ne $expected) { throw 'The release notes marker is missing or incorrect.' }
+    $null = $restart.CloseMainWindow()
+    if (!$restart.WaitForExit(6000)) { throw 'The updated executable did not close normally.' }
+    $second = Start-Process -FilePath $binary -WorkingDirectory $directory -PassThru
+    $secondDeadline = [datetime]::UtcNow.AddSeconds(6)
+    do {
+        if ($second.HasExited) { throw 'The second launch terminated.' }
+        if ([UpdatePrompt]::HasNotes($second.Id)) { throw 'The release notes were shown twice for the same version.' }
+        Start-Sleep -Milliseconds 150
+    } until ([datetime]::UtcNow -ge $secondDeadline)
+    Write-Host 'The release notes appeared after the update and stayed dismissed on the next launch.'
     Write-Host "Installed $expected, verified its SHA-256, restarted it with the saved VFO, and preserved the $previous backup and all portable settings."
 }
 finally {
-    foreach ($process in @($app, $restart)) {
+    foreach ($process in @($app, $restart, $second)) {
         if ($process -and !$process.HasExited) {
             $null = $process.CloseMainWindow()
             if (!$process.WaitForExit(3500)) { Stop-Process -InputObject $process }
